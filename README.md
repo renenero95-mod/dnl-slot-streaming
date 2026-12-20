@@ -27,13 +27,13 @@ dnl-slot-streaming/
 ├── README.it.md                   # Project overview (Italian)
 ├── METHOD.md                      # Detailed 4-Slot Streaming, INT8 & INT4 architecture notes
 ├── BENCHMARKS.md                  # Measured POCO F6 Pro benchmark tables + kernel parity
-├── ROADMAP.md                     # Completed milestones & next experiments (INT4 CLI --check, Wan 2.2)
+├── ROADMAP.md                     # Completed milestones & next experiments (INT4 CLI --check, Wan 2.2 experiments)
 ├── LICENSE                        # MIT license for code and docs (weights excluded)
 ├── docs/
 │   └── check_history.md           # Full chronological research log (Italian)
 └── scripts/
     ├── motore_qwen4.py            # Unified v5.0 BF16 + INT8 (~1.62 tok/s) + INT4 (~2.04 tok/s Opera) engine
-    ├── dnl_studio.py              # Local web UI v6.2 (Opera Mobile fix, App/Free RAM, INT4/INT8/BF16, Wan 2.2)
+    ├── dnl_studio.py              # Local web UI v6.2 (Opera Mobile fix, App/Free RAM, INT4/INT8/BF16; Wan 2.2 video mode is a UI placeholder, runner not included yet)
     ├── quantizza_qwen4_int8.py    # Streaming resumable BF16 -> INT8 converter (dnl_q8_per_row_v1)
     └── quantizza_qwen4_int4.py    # Streaming resumable BF16 -> INT4 group-32 converter (dnl_q4_g32_v1)
 ```
@@ -54,6 +54,12 @@ python ~/storage/downloads/quantizza_qwen4_int4.py --dry-run
 python ~/storage/downloads/quantizza_qwen4_int4.py
 python ~/storage/downloads/quantizza_qwen4_int4.py --verify
 ```
+
+## Status & Scope
+
+- **Wan 2.2 video is not included yet.** It is still being experimented with on-device; the video runner and its converter are not part of this repository. The "Video (Wan 2.2)" mode in `dnl_studio.py` is only a placeholder and does not generate video.
+- **Everything here was developed and measured only on a phone** (POCO F6 Pro, Android, Termux). All benchmarks are from that device.
+- **The method is not phone-specific.** Streaming a checkpoint from storage through a few fixed memory slots should also apply to a PC, but this has **not been tested**. The C kernels have scalar fallbacks for non-ARM CPUs (slower, no NEON/SDOT), and the code assumes a Linux-like system (`/proc/meminfo`, `pread`, `posix_fadvise`). Expect to adapt paths and settings; PC results would need new measurements.
 
 ## Security Note
 

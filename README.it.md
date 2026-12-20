@@ -36,6 +36,12 @@ python ~/storage/downloads/quantizza_qwen4_int4.py
 python ~/storage/downloads/quantizza_qwen4_int4.py --verify
 ```
 
+## Stato e ambito
+
+- **Wan 2.2 (video) non è ancora incluso.** È ancora in fase di sperimentazione sul telefono: il runner video e il suo convertitore non fanno parte di questa repository. La modalità «Video (Wan 2.2)» in `dnl_studio.py` è solo un segnaposto e non genera video.
+- **Tutto è stato sviluppato e misurato solo su smartphone** (POCO F6 Pro, Android, Termux). Tutti i benchmark vengono da quel dispositivo.
+- **Il metodo non è legato al telefono.** Leggere un modello dalla memoria attraverso pochi slot di RAM fissi dovrebbe funzionare anche su PC, ma **non è stato provato**. I kernel C hanno versioni scalari per CPU non ARM (più lente, senza NEON/SDOT) e il codice presuppone un sistema di tipo Linux (`/proc/meminfo`, `pread`, `posix_fadvise`). Servirà adattare percorsi e impostazioni; per il PC vanno rifatte le misure.
+
 ## Nota di sicurezza
 
 `dnl_studio.py` non ha autenticazione e può compilare/eseguire i file di codice creati nella sua cartella progetti. Di default ascolta solo su `127.0.0.1` (il telefono stesso). **Non usare `--lan` su reti Wi-Fi pubbliche o non fidate**: chiunque raggiunga la porta potrebbe eseguire codice sul dispositivo.

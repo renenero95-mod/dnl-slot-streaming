@@ -11,10 +11,11 @@
 ## Next On-Device Tests (Termux on POCO F6 Pro)
 
 1. **CLI `--check` Benchmark on `~/dnl/Qwen4-35B-A3B-int4`**: log `2+2_PLE`, `Roma_PLE`, `[PROF tok]`, and `PARITY` numbers for INT4 (`python ~/dnl/motore_qwen4.py -m ~/dnl/Qwen4-35B-A3B-int4 --check`), then optionally free the ~114 GB BF16 source.
-2. **Video Generation Model (`Wan 2.2`, Apache 2.0)**: test the same 4-slot streaming scheduler (`POSIX_FADV_DONTNEED`, pinned blocks + streamed layers) on `Wan-AI/Wan2.2-TI2V-5B`.
+2. **Video Generation Model (`Wan 2.2`, Apache 2.0) — experimental, not included in this repo yet**: test the same 4-slot streaming scheduler (`POSIX_FADV_DONTNEED`, pinned blocks + streamed layers) on `Wan-AI/Wan2.2-TI2V-5B`.
 - Verify `motore_qwen4.py v5.1` (Hot-Expert Reservoir + `dot_q4_sdot_r4` + `gdn_step_mt`) via Termux `--check`, then evaluate **Speculative MTP-Slot** (2-token verify in 1 slot pass) and **Wan2.2-TI2V-5B** video slot streaming.
 
 ### Next Planned Tracks (20 Dec 2026)
-- **Wan 2.2 Video (already downloaded)**: inspect checkpoint structure and connect slot-based video runner.
+- **Wan 2.2 Video (still experimenting, code not published yet)**: inspect checkpoint structure and connect slot-based video runner.
+- **PC port (untested)**: check whether the same slot-streaming method and scalar C kernels work on a desktop/laptop and measure it.
 - **Custom Personal LLM**: user-built LLM integration/testing.
 - **Gemma 4 E4B**: download and evaluate Google Gemma 4 E4B on device.
