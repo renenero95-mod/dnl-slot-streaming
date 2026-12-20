@@ -19,6 +19,16 @@ Sul **POCO F6 Pro (11,7 GB RAM, 512 GB UFS 4.0, Snapdragon 8 Gen 2)** in puro Te
 - **`Qwen/Qwen4-35B-A3B` BF16 puro (113,65 GB, 33 shard, 1.466 tensori)**:
   - Avvio in **1,49–2,73 s**, prefill **`12,74 s (2,59 tok/s)`**, decode **~0,31–0,39 tok/s (`2,56–3,19 s/tok`)** con Vision reale su Foto in Opera.
 
+## Come funziona
+
+![Pipeline degli slot: lo slot 1 calcola lo strato corrente mentre gli altri leggono, convertono e mettono in coda i successivi](docs/images/slot-pipeline.jpg)
+
+*Pipeline degli slot (interfaccia dei primi test con il modello 4B): mentre lo slot 1 calcola lo strato corrente, gli altri leggono i prossimi strati dalla memoria UFS 4.0, convertono BF16 -> float32 e tengono pronto il precaricamento, così il calcolo non aspetta il disco.*
+
+![Test iniziale con 2, 3, 4, 6 e 8 slot: con 4 slot il compromesso migliore](docs/images/slot-count-benchmark.jpg)
+
+*Esperimento iniziale sul piccolo modello di prova 4B (`HybridDiffusion-4B`, 32 strati), non su Qwen4-35B-A3B: con 4 slot l'attesa di lettura scende a 0,5 s usando meno di 1 GB di RAM. I risultati di Qwen4-35B-A3B sono in [`BENCHMARKS.md`](./BENCHMARKS.md).*
+
 ## Comandi rapidi (Termux)
 
 ```bash

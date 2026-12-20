@@ -19,6 +19,16 @@ On a **POCO F6 Pro (11.7 GB usable RAM, 512 GB UFS 4.0, Snapdragon 8 Gen 2)** in
 - **`Qwen/Qwen4-35B-A3B` BF16 pure (113.65 GB, 33 shards, 1,466 tensors)** boots in **1.49–2.73 s**, runs chat, **41 GB on-disk PLE n-gram lookup**, **Vision (`27` BF16 blocks + 3D mRoPE)**, and **MTP**, leaving **~3.1–3.3 GB RAM free**.
   - Batch Prefill + 4-thread C I/O + persistent NEON pool cut prefill from **78.37 s (0.42 tok/s)** down to **12.74 s (2.59 tok/s)** (**6.15× speedup**); live Opera Vision runs at **~0.31–0.39 tok/s (`2.56–3.19 s/tok`)**, prefill **19.82 s**.
 
+## How It Works
+
+![Slot pipeline: slot 1 computes the current layer while the other slots read, convert and queue the next layers](docs/images/slot-pipeline.jpg)
+
+*Slot pipeline (screenshot of the early 4B test UI, in Italian): while slot 1 computes the current layer, the other slots read the next layers from UFS 4.0 storage, convert BF16 -> float32 and keep the preload queued, so compute never waits for the disk.*
+
+![Early benchmark with 2, 3, 4, 6 and 8 slots: 4 slots give the best trade-off](docs/images/slot-count-benchmark.jpg)
+
+*Early experiment on the small 4B test model (`HybridDiffusion-4B`, 32 layers), not on Qwen4-35B-A3B: with 4 slots the read wait drops to 0.5 s using under 1 GB of RAM (screenshot in Italian). Qwen4-35B-A3B results are in [`BENCHMARKS.md`](./BENCHMARKS.md).*
+
 ## Repository Structure
 
 ```text
@@ -30,7 +40,8 @@ dnl-slot-streaming/
 ├── ROADMAP.md                     # Completed milestones & next experiments (INT4 CLI --check, Wan 2.2 experiments)
 ├── LICENSE                        # MIT license for code and docs (weights excluded)
 ├── docs/
-│   └── check_history.md           # Full chronological research log (Italian)
+│   ├── check_history.md           # Full chronological research log (Italian)
+│   └── images/                    # Slot pipeline + slot-count screenshots (early 4B test)
 └── scripts/
     ├── motore_qwen4.py            # Unified v5.0 BF16 + INT8 (~1.62 tok/s) + INT4 (~2.04 tok/s Opera) engine
     ├── dnl_studio.py              # Local web UI v6.2 (Opera Mobile fix, App/Free RAM, INT4/INT8/BF16; Wan 2.2 video mode is a UI placeholder, runner not included yet)
