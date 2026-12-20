@@ -1,0 +1,45 @@
+# DNL — Dynamic Neural Library (Slot Streaming su Smartphone)
+
+**Esecuzione di `Qwen/Qwen4-35B-A3B` in BF16 puro originale (113,65 GB), INT8 separato (`54,41 GB`) e INT4 separato (`30,87 GB`) su uno smartphone da 12 GB di RAM (POCO F6 Pro, Snapdragon 8 Gen 2, Termux) tramite uno scheduler unificato a 4 slot.**
+
+> 🇬🇧 Looking for English? Read **[`README.md`](./README.md)**
+
+## Cos'è DNL
+
+Di solito, per avviare un modello AI locale serve che entri tutto in RAM. **DNL (Dynamic Neural Library)** tratta invece il modello salvato su memoria interna UFS 4.0 come una **grande biblioteca**: in RAM entra solo ciò che serve in quel momento, passando attraverso **4 slot fissi** con controllo esplicito della RAM libera (`--min-liberi 1800` MB) e pulizia della cache (`POSIX_FADV_DONTNEED` quando attiva).
+
+Sul **POCO F6 Pro (11,7 GB RAM, 512 GB UFS 4.0, Snapdragon 8 Gen 2)** in puro Termux (senza PyTorch, `transformers` o `llama.cpp`):
+
+- **`Qwen/Qwen4-35B-A3B-int4` (cartella separata `30,87 GB`, convertito sul telefono `105,84 -> 30,87 GB (3,43×)` in `18m 45s` con `265 MB` picco RAM, `VERIFICA OK`)**:
+  - **Verifica reale Opera Mobile (`dnl_studio.py` v6.2 + `motore_qwen4.py` v5.0, `40/40 RAM + lm_pin + io=12`)**: analizza uno screenshot Android (`320px`) in italiano a **`~2,04 tok/s` (`0,49 s/tok`, `141 tok`, prefill `11,90 s`)**, mantenendo **`App: 1.891 MB` e `RAM libera: 3.840 MB`**.
+  - Formato `dnl_q4_g32_v1`: 4 bit a gruppi da 32 (`U8` `[-7..+7]` con bias `+8`) + scala `BF16`, con kernel nativi ARM64 `vdotq_s32` SDOT.
+- **`Qwen/Qwen4-35B-A3B-int8` (cartella separata `54,41 GB`, convertito sul telefono in `13m 19s` con `213 MB` di RAM)**:
+  - **Base `INT8+SDOT` + 4-stripe `lm_head` (v4.2)**: decode **`1.022 ms/tok (~0,98 tok/s)`**, prefill **`8,7–9,5 s (4,32–4,69 tok/s)`**, `2+2_PLE` **`'4'` (99,7%)**, `Roma_PLE` **`'Roma'` (99,4%)**.
+  - **Base veloce sicura (`motore_qwen4.py` v4.3+)**: `io=12 + --exp-lm-pin + --exp-overlap + --exp-no-fadvise` → su CLI Termux (`Pin=40/40`) **`619 ms/tok (~1,62 tok/s)`** e prefill **`~12,9 tok/s`**; su **Opera Mobile (`dnl_studio.py`)** **`~1,03 tok/s` (`0,97 s/tok`, prefill `11,05 s`)** con `Pin=30/40` e `MemAvailable = 4.534 MB`.
+- **`Qwen/Qwen4-35B-A3B` BF16 puro (113,65 GB, 33 shard, 1.466 tensori)**:
+  - Avvio in **1,49–2,73 s**, prefill **`12,74 s (2,59 tok/s)`**, decode **~0,31–0,39 tok/s (`2,56–3,19 s/tok`)** con Vision reale su Foto in Opera.
+
+## Comandi rapidi (Termux)
+
+```bash
+# 1. Verifica motori INT4 / INT8 / BF16
+python ~/dnl/motore_qwen4.py -m ~/dnl/Qwen4-35B-A3B-int4 --check
+python ~/dnl/motore_qwen4.py -m ~/dnl/Qwen4-35B-A3B-int8 --check
+python ~/dnl/motore_qwen4.py --check
+
+# 2. Avvia interfaccia web DNL Studio v6.2 (apri http://127.0.0.1:8080)
+python ~/storage/downloads/dnl_studio.py
+
+# 3. Conversione INT4 separata (non tocca il BF16 originale)
+python ~/storage/downloads/quantizza_qwen4_int4.py --dry-run
+python ~/storage/downloads/quantizza_qwen4_int4.py
+python ~/storage/downloads/quantizza_qwen4_int4.py --verify
+```
+
+## Nota di sicurezza
+
+`dnl_studio.py` non ha autenticazione e può compilare/eseguire i file di codice creati nella sua cartella progetti. Di default ascolta solo su `127.0.0.1` (il telefono stesso). **Non usare `--lan` su reti Wi-Fi pubbliche o non fidate**: chiunque raggiunga la porta potrebbe eseguire codice sul dispositivo.
+
+## Licenza
+
+Codice e documentazione sono rilasciati con licenza [MIT](./LICENSE). I pesi dei modelli restano soggetti alle rispettive licenze ufficiali e non sono inclusi in questo archivio.
