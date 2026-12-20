@@ -29,6 +29,24 @@ On a **POCO F6 Pro (11.7 GB usable RAM, 512 GB UFS 4.0, Snapdragon 8 Gen 2)** in
 
 *Early experiment on the small 4B test model (`HybridDiffusion-4B`, 32 layers), not on Qwen4-35B-A3B: with 4 slots the read wait drops to 0.5 s using under 1 GB of RAM (screenshot in Italian). Qwen4-35B-A3B results are in [`BENCHMARKS.md`](./BENCHMARKS.md).*
 
+## Related Work
+
+DNL is not the first approach to run models that do not fit in memory by streaming weights from storage. Closely related work:
+
+- [llama.cpp](https://github.com/ggml-org/llama.cpp): memory-mapped (`mmap`) loading of model files, leaving paging to the OS page cache.
+- [LLM in a Flash](https://arxiv.org/abs/2312.11514) (Apple, 2023): inference from flash storage using windowing and row-column bundling.
+- [PowerInfer-2](https://arxiv.org/abs/2406.06282) (2024): LLM inference on a smartphone with fine-grained neuron-cluster scheduling and storage I/O pipelining.
+- [FlexGen](https://arxiv.org/abs/2303.06865) (2023) and [AirLLM](https://github.com/lyogavin/airllm): offloading weights to CPU memory/disk to run large models on small GPUs.
+
+What DNL tries to do differently (scope, **not** a speed claim):
+
+- An explicit, fixed-size **4-slot scheduler** that bounds RAM use, with a hard free-RAM guard (`--min-liberi`), instead of relying on the OS page cache.
+- The **original unmodified BF16 checkpoint** (`113.65 GB`) runs directly; separate INT8/INT4 versions are converted on the phone with only ~200-265 MB peak RAM.
+- A **self-contained Termux stack**: no PyTorch, `transformers` or `llama.cpp`, with custom C kernels (ARM NEON / SDOT).
+- **Open measurements**, including discarded experiments (see [`docs/check_history.md`](./docs/check_history.md)).
+
+All numbers in this repository come from one device (POCO F6 Pro); there is no direct benchmark comparison with the projects above.
+
 ## Repository Structure
 
 ```text

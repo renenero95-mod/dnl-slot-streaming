@@ -29,6 +29,24 @@ Sul **POCO F6 Pro (11,7 GB RAM, 512 GB UFS 4.0, Snapdragon 8 Gen 2)** in puro Te
 
 *Esperimento iniziale sul piccolo modello di prova 4B (`HybridDiffusion-4B`, 32 strati), non su Qwen4-35B-A3B: con 4 slot l'attesa di lettura scende a 0,5 s usando meno di 1 GB di RAM. I risultati di Qwen4-35B-A3B sono in [`BENCHMARKS.md`](./BENCHMARKS.md).*
 
+## Lavori correlati
+
+DNL non è il primo approccio che fa girare modelli più grandi della memoria leggendo i pesi dallo storage. Lavori vicini:
+
+- [llama.cpp](https://github.com/ggml-org/llama.cpp): caricamento dei file con `mmap`, lasciando la gestione alla cache di pagine del sistema operativo.
+- [LLM in a Flash](https://arxiv.org/abs/2312.11514) (Apple, 2023): inferenza da memoria flash con windowing e row-column bundling.
+- [PowerInfer-2](https://arxiv.org/abs/2406.06282) (2024): inferenza LLM su smartphone con scheduling a grappoli di neuroni e pipeline di I/O dallo storage.
+- [FlexGen](https://arxiv.org/abs/2303.06865) (2023) e [AirLLM](https://github.com/lyogavin/airllm): spostano i pesi su RAM/disco per far girare modelli grandi su GPU piccole.
+
+Cosa prova a fare di diverso DNL (ambito, **non** una dichiarazione di velocità):
+
+- Uno **scheduler esplicito a 4 slot** di dimensione fissa che limita la RAM, con una guardia rigida sulla RAM libera (`--min-liberi`), invece di affidarsi alla cache di pagine del sistema.
+- Il **checkpoint BF16 originale non modificato** (`113,65 GB`) gira direttamente; le versioni INT8/INT4 separate si convertono sul telefono con soli ~200-265 MB di RAM di picco.
+- Uno **stack autonomo per Termux**: senza PyTorch, `transformers` o `llama.cpp`, con kernel C scritti apposta (ARM NEON / SDOT).
+- **Misure aperte**, compresi gli esperimenti scartati (vedi [`docs/check_history.md`](./docs/check_history.md)).
+
+Tutti i numeri di questa repository vengono da un solo dispositivo (POCO F6 Pro); non c'è un confronto diretto con i progetti sopra.
+
 ## Comandi rapidi (Termux)
 
 ```bash
