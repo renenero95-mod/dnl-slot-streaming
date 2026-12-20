@@ -258,22 +258,8 @@ Comandi rapidi Termux: `python ~/dnl/motore_qwen4.py -m ~/dnl/Qwen4-35B-A3B-int4
   - **`[PROF tok] tot=736ms (io=297ms cpu=397ms) | io(fix=2 exp=294 ple=2 lm=0) | cpu(att=211 moe=177 ple=2 lm=8)`** · `[PARITY 4t] max_diff=10.5163 cos=0.829573 top1_b=2 top1_s=332`.
   - **Verdetto scientifico**: `dot_q4_sdot_r4` su **`lm_head`** ha vinto netto (`11→9→8 ms`, **-27%**). Lo split `hits`/`misses` (`197 ms` vs `177 ms` senza Reservoir) e `r4` dentro `q4_moe` (`177 ms` vs `166 ms` v5.0) **perdono su `cpu(moe)`**. Il salto `640→736 ms` sul totale dipende soprattutto dalla meno RAM libera al boot (`Pin=18/40` invece di `33/40`).
 
-## Wan2.2-TI2V-5B — Ispezione reale su Termux (20 dic 2026)
-
-- Cartella `~/dnl/Wan2.2-TI2V-5B` (**`32 GB`**):
-  - **DiT (`WanModel`, 3 shard `.safetensors`, `20,0 GB`, `825` tensori tutti `F32`)**: `num_layers=30`, `dim=3072`, `ffn_dim=14336`, `num_heads=24`, `in_dim=48`, `out_dim=48`, `freq_dim=256`, `text_len=512`. `patch_embedding [3072,48,1,2,2]`, `time_projection.1 [18432,3072]`, `head.head [192,3072]`.
-  - **Text Encoder (`models_t5_umt5-xxl-enc-bf16.pth`, `11,36 GB`, ZIP `246` entry, `242` tensori `BF16`)**: `24` blocchi, `token_embedding [256384,4096]`, `attn [4096,4096]`, `ffn [10240,4096]`, `pos_embedding [32,64]`.
-  - **VAE (`Wan2.2_VAE.pth`, `2,82 GB`, ZIP `200` entry, `196` tensori `F32`)**: `encoder.conv1 [160,12,3,3,3]`, `decoder.head.2 [12,256,3,3,3]` (pixel-unshuffle/shuffle 2×2).
-- **Conversione reale `~/dnl/Wan2.2-TI2V-5B-int4` (screenshot 10:03, MISURATA)**:
-  - **`31.83 GB -> 8.34 GB (3.82x)`** | **Picco RAM: `288 MB`** | **`VERIFICA OK`** (`Spazio libero: 130.24 GB`).
-  - **DiT**: `3 shard` -> **`2,73 GiB`** (`1429.3 + 1344.5 + 25.9 MB`, `Q4=301 / scale=301`).
-  - **UMT5-XXL**: `10.58 -> 2.98 GB` (`Q4=169 / scale=169, COPY=73`, `112.1s`).
-  - **VAE**: `2.63 GB` F32 lossless (`COPY=196`, `4.7s`).
-  - Fedeltà campione: `DiT attn cos=0.996004 (8.97%)` · `DiT ffn cos=0.994885 (10.16%)` · `DiT other cos=0.995938 (9.05%)` · `UMT5 attn cos=0.995086 (9.96%)` · `UMT5 embed cos=0.995088 (9.96%)` · `UMT5 ffn cos=0.995286 (9.75%)`.
-
 ## Da verificare / Prossimi step concordati
 
-- **Modello video (`~/dnl/Wan2.2-TI2V-5B-int4`)**: leggere le chiavi `decoder.*`/`conv2` da `wan2_manifest.json` e scrivere il runner video a slot (UMT5 -> DiT -> VAE -> MP4/PNG).
 - **Qwen4 INT4 `v5.2` (opzionale)**: tenere `r4` solo su `att`/`lm` + `gdn_step_mt` e ripristinare `q4_moe` singolo pulito (`~166 ms`).
 - **Gemma 4 E4B**: download e studio/test del nuovo modello Google sul dispositivo.
 

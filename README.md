@@ -55,7 +55,7 @@ dnl-slot-streaming/
 ├── README.it.md                   # Project overview (Italian)
 ├── METHOD.md                      # Detailed 4-Slot Streaming, INT8 & INT4 architecture notes
 ├── BENCHMARKS.md                  # Measured POCO F6 Pro benchmark tables + kernel parity
-├── ROADMAP.md                     # Completed milestones & next experiments (INT4 CLI --check, Wan 2.2 experiments)
+├── ROADMAP.md                     # Completed milestones & next experiments (INT4 CLI --check)
 ├── LICENSE                        # MIT license for code and docs (weights excluded)
 ├── docs/
 │   ├── check_history.md           # Full chronological research log (Italian)
